@@ -1,17 +1,6 @@
-let todos = [
-    { id: 1, text: "Lorem Ipsum is simply dummy text of the printing...", date: "2024-01-06", completed: false, description: "Lorem Ipsum is simply dummy text of the printing and typesetting industry." },
-    { id: 2, text: "It is a long established fact that a reader will be distracted...", date: "2024-01-05", completed: true, description: "It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout." },
-    { id: 3, text: "There are many variations of passages of Lorem Ipsum available", date: "2024-01-05", completed: false, description: "There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form." },
-    { id: 4, text: "Many desktop publishing packages and web page...", date: "2024-01-11", completed: true, description: "Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text." },
-    { id: 5, text: "Contrary to popular belief", date: "2024-01-08", completed: false, description: "Contrary to popular belief, Lorem Ipsum is not simply random text." },
-    { id: 6, text: "There are many variations of passages of Lorem Ipsum", date: "2024-01-10", completed: false, description: "There are many variations of passages of Lorem Ipsum available." },
-    { id: 7, text: "All the Lorem Ipsum generators on the Internet", date: "2024-02-03", completed: false, description: "All the Lorem Ipsum generators on the Internet tend to repeat predefined chunks as necessary." },
-    { id: 8, text: "It uses a dictionary of over", date: "2024-02-05", completed: false, description: "It uses a dictionary of over 200 Latin words, combined with a handful of model sentence structures." },
-    { id: 9, text: "The generated Lorem Ipsum is therefore", date: "2024-02-10", completed: false, description: "The generated Lorem Ipsum is therefore always free from repetition, injected humour, or non-characteristic words etc." },
-    { id: 10, text: "The standard chunk of Lorem Ipsum used", date: "2024-02-15", completed: false, description: "The standard chunk of Lorem Ipsum used since the 1500s is reproduced below for those interested." }
-];
+let todos = [];
 
-let filteredTodos = [...todos];
+let filteredTodos = [];
 let currentSort = { column: 'date', direction: 'desc' };
 let editingTodoId = null;
 
@@ -26,6 +15,42 @@ const endDateInput = document.getElementById('end-date');
 function formatDate(dateStr) {
     const [year, month, day] = dateStr.split('-');
     return `${month}/${day}/${year}`;
+}
+
+function getRandomDate(start, end) {
+    return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+}
+
+function formatDateToISO(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+async function fetchTodos() {
+    try {
+        const response = await fetch('https://jsonplaceholder.typicode.com/todos?_limit=20');
+        const data = await response.json();
+        
+        const startDate = new Date('2024-01-01');
+        const endDate = new Date('2024-07-01');
+
+        todos = data.map(item => ({
+            id: item.id,
+            text: item.title,
+            completed: item.completed,
+            date: formatDateToISO(getRandomDate(startDate, endDate)),
+            description: item.title // API doesn't have description, using title as placeholder
+        }));
+
+        filteredTodos = [...todos];
+        sortTodos('date');
+        renderTodos();
+    } catch (error) {
+        console.error('Error fetching todos:', error);
+        todoBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 20px;">Failed to load data.</td></tr>';
+    }
 }
 
 function renderTodos() {
@@ -175,5 +200,4 @@ document.getElementById('close-btn').addEventListener('click', closeSidebar);
 overlay.addEventListener('click', closeSidebar);
 
 // Initial Render
-sortTodos('date');
-renderTodos();
+fetchTodos();
