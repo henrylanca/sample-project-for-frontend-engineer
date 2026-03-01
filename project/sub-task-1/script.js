@@ -1,7 +1,6 @@
 let todos = [];
-
 let filteredTodos = [];
-let currentSort = { column: 'date', direction: 'desc' };
+let currentSort = { column: 'name', direction: 'asc' }; // Initial sort: Name
 let editingTodoId = null;
 
 const todoBody = document.getElementById('todo-body');
@@ -41,12 +40,10 @@ async function fetchTodos() {
             text: item.title,
             completed: item.completed,
             date: formatDateToISO(getRandomDate(startDate, endDate)),
-            description: item.title // API doesn't have description, using title as placeholder
+            description: item.title
         }));
 
-        filteredTodos = [...todos];
-        sortTodos('date');
-        renderTodos();
+        applyFilters(); // This will apply initial sort (Name then Date)
     } catch (error) {
         console.error('Error fetching todos:', error);
         todoBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 20px;">Failed to load data.</td></tr>';
@@ -77,23 +74,57 @@ function renderTodos() {
         `;
         todoBody.appendChild(row);
     });
+
+    updateSortIndicators();
 }
 
-function sortTodos(column) {
-    if (currentSort.column === column) {
-        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
-    } else {
-        currentSort.column = column;
-        currentSort.direction = 'asc';
+function updateSortIndicators() {
+    ['sort-name', 'sort-date'].forEach(id => {
+        const el = document.getElementById(id);
+        const icon = el.querySelector('.sort-icon');
+        el.classList.remove('asc', 'desc');
+        icon.textContent = '';
+        
+        if ((id === 'sort-name' && currentSort.column === 'name') || 
+            (id === 'sort-date' && currentSort.column === 'date')) {
+            el.classList.add(currentSort.direction);
+            icon.textContent = currentSort.direction === 'asc' ? ' ▲' : ' ▼';
+        }
+    });
+}
+
+function sortTodos(column, toggle = true) {
+    if (toggle) {
+        if (currentSort.column === column) {
+            currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            currentSort.column = column;
+            currentSort.direction = 'asc';
+        }
     }
 
     filteredTodos.sort((a, b) => {
-        let valA = column === 'name' ? a.text : a.date;
-        let valB = column === 'name' ? b.text : b.date;
-
-        if (valA < valB) return currentSort.direction === 'asc' ? -1 : 1;
-        if (valA > valB) return currentSort.direction === 'asc' ? 1 : -1;
-        return 0;
+        let res = 0;
+        
+        // Primary sort
+        let valA = currentSort.column === 'name' ? a.text : a.date;
+        let valB = currentSort.column === 'name' ? b.text : b.date;
+        
+        if (valA < valB) res = -1;
+        else if (valA > valB) res = 1;
+        
+        if (currentSort.direction === 'desc') res *= -1;
+        
+        // Secondary sort (if primary is equal, sort by the other column)
+        if (res === 0) {
+            let secCol = currentSort.column === 'name' ? 'date' : 'name';
+            let secValA = secCol === 'name' ? a.text : a.date;
+            let secValB = secCol === 'name' ? b.text : b.date;
+            if (secValA < secValB) res = -1;
+            else if (secValA > secValB) res = 1;
+        }
+        
+        return res;
     });
 
     renderTodos();
@@ -109,23 +140,14 @@ function applyFilters() {
         return true;
     });
 
-    sortTodos(currentSort.column); // Maintain current sort
-    renderTodos();
-    
-    // Close mobile filters if open
-    if (window.innerWidth < 768) {
-        closeFilters();
-    }
+    sortTodos(currentSort.column, false); // Maintain current sort direction without toggling
 }
 
 function resetFilters() {
     startDateInput.value = '';
     endDateInput.value = '';
-    filteredTodos = [...todos];
-    sortTodos(currentSort.column);
-    renderTodos();
+    applyFilters();
     
-    // Close mobile filters if open
     if (window.innerWidth < 768) {
         closeFilters();
     }
@@ -136,13 +158,8 @@ const filterSection = document.getElementById('filter-section');
 const mobileFilterToggle = document.getElementById('mobile-filter-toggle');
 const closeFiltersBtn = document.getElementById('close-filters');
 
-function openFilters() {
-    filterSection.classList.add('open');
-}
-
-function closeFilters() {
-    filterSection.classList.remove('open');
-}
+function openFilters() { filterSection.classList.add('open'); }
+function closeFilters() { filterSection.classList.remove('open'); }
 
 mobileFilterToggle.addEventListener('click', openFilters);
 closeFiltersBtn.addEventListener('click', closeFilters);
@@ -181,17 +198,18 @@ function saveDescription() {
         const todo = todos.find(t => t.id === editingTodoId);
         if (todo) {
             todo.description = descriptionArea.value;
-            // Also update the short text if it was very similar or just to keep it in sync
-            // For this demo, let's say the first part of description is the text
             todo.text = descriptionArea.value.substring(0, 50) + (descriptionArea.value.length > 50 ? '...' : '');
         }
         closeSidebar();
-        renderTodos();
+        applyFilters(); // Re-sort in case name changed
     }
 }
 
 // Event Listeners
-document.getElementById('apply-btn').addEventListener('click', applyFilters);
+document.getElementById('apply-btn').addEventListener('click', () => {
+    applyFilters();
+    if (window.innerWidth < 768) closeFilters();
+});
 document.getElementById('reset-btn').addEventListener('click', resetFilters);
 document.getElementById('sort-name').addEventListener('click', () => sortTodos('name'));
 document.getElementById('sort-date').addEventListener('click', () => sortTodos('date'));
@@ -199,5 +217,5 @@ document.getElementById('save-btn').addEventListener('click', saveDescription);
 document.getElementById('close-btn').addEventListener('click', closeSidebar);
 overlay.addEventListener('click', closeSidebar);
 
-// Initial Render
+// Initial Load
 fetchTodos();
