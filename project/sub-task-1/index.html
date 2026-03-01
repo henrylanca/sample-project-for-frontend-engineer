@@ -9,14 +9,21 @@
 <body>
     <div class="container">
         <header>
-            <div class="filter-section">
+            <button id="mobile-filter-toggle" class="btn btn-purple mobile-only">SHOW FILTERS</button>
+            <div id="filter-section" class="filter-section">
+                <div class="filter-header mobile-only">
+                    <span>FILTERS</span>
+                    <button id="close-filters" class="icon-btn">✖</button>
+                </div>
                 <label for="start-date">Creation Date</label>
                 <div class="filter-controls">
                     <input type="date" id="start-date" placeholder="mm/dd/yyyy">
-                    <span class="separator">—</span>
+                    <span class="separator desktop-only">—</span>
                     <input type="date" id="end-date" placeholder="mm/dd/yyyy">
-                    <button id="apply-btn" class="btn btn-purple">APPLY</button>
-                    <button id="reset-btn" class="btn btn-pink">RESET</button>
+                    <div class="filter-buttons">
+                        <button id="apply-btn" class="btn btn-purple">APPLY</button>
+                        <button id="reset-btn" class="btn btn-pink">RESET</button>
+                    </div>
                 </div>
             </div>
         </header>

@@ -86,6 +86,11 @@ function applyFilters() {
 
     sortTodos(currentSort.column); // Maintain current sort
     renderTodos();
+    
+    // Close mobile filters if open
+    if (window.innerWidth < 768) {
+        closeFilters();
+    }
 }
 
 function resetFilters() {
@@ -94,7 +99,28 @@ function resetFilters() {
     filteredTodos = [...todos];
     sortTodos(currentSort.column);
     renderTodos();
+    
+    // Close mobile filters if open
+    if (window.innerWidth < 768) {
+        closeFilters();
+    }
 }
+
+// Mobile Filter Toggle
+const filterSection = document.getElementById('filter-section');
+const mobileFilterToggle = document.getElementById('mobile-filter-toggle');
+const closeFiltersBtn = document.getElementById('close-filters');
+
+function openFilters() {
+    filterSection.classList.add('open');
+}
+
+function closeFilters() {
+    filterSection.classList.remove('open');
+}
+
+mobileFilterToggle.addEventListener('click', openFilters);
+closeFiltersBtn.addEventListener('click', closeFilters);
 
 function toggleComplete(id) {
     const todo = todos.find(t => t.id === id);
