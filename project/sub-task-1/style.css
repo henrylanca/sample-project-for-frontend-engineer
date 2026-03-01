@@ -127,10 +127,10 @@ input[type="date"] {
     padding: 5px;
 }
 
-.edit-btn { color: var(--purple); }
-.delete-btn { color: #f16868; }
-
-/* Sidebar */
+.todo-row.completed .task-text {
+    text-decoration: line-through;
+    color: #AAA;
+}
 .sidebar {
     position: fixed;
     right: -100%;
