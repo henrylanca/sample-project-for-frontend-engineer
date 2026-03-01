@@ -1,1 +1,88 @@
-<!-- Todo Code -->
+<div class="container">
+    <header>
+        <button (click)="isFilterOpen.set(true)" class="btn btn-purple mobile-only">SHOW FILTERS</button>
+        <div class="filter-section" [class.open]="isFilterOpen()">
+            <div class="filter-header mobile-only">
+                <span>FILTERS</span>
+                <button (click)="isFilterOpen.set(false)" class="icon-btn">✖</button>
+            </div>
+            <label for="start-date">Creation Date</label>
+            <div class="filter-controls">
+                <input type="date" [(ngModel)]="startDate" id="start-date" placeholder="mm/dd/yyyy">
+                <span class="separator desktop-only">—</span>
+                <input type="date" [(ngModel)]="endDate" id="end-date" placeholder="mm/dd/yyyy">
+                <div class="filter-buttons">
+                    <button (click)="applyFilters()" class="btn btn-purple">APPLY</button>
+                    <button (click)="resetFilters()" class="btn btn-pink">RESET</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <table class="todo-table">
+            <thead>
+                <tr>
+                    <th class="col-checkbox"></th>
+                    <th class="col-name sortable" (click)="toggleSort('name')">
+                        Name 
+                        <span class="sort-icon" *ngIf="sortColumn() === 'name'">
+                            {{ sortDirection() === 'asc' ? ' ▲' : ' ▼' }}
+                        </span>
+                    </th>
+                    <th class="col-date sortable" (click)="toggleSort('date')">
+                        Creation Date 
+                        <span class="sort-icon" *ngIf="sortColumn() === 'date'">
+                            {{ sortDirection() === 'asc' ? ' ▲' : ' ▼' }}
+                        </span>
+                    </th>
+                    <th class="col-actions"></th>
+                </tr>
+            </thead>
+            <tbody id="todo-body">
+                @for (todo of filteredTodos(); track todo.id) {
+                    <tr class="todo-row" [class.completed]="todo.completed">
+                        <td class="col-checkbox">
+                            <input type="checkbox" [checked]="todo.completed" (change)="toggleComplete(todo.id)">
+                        </td>
+                        <td class="col-name">
+                            <span class="task-text">{{ todo.title }}</span>
+                        </td>
+                        <td class="col-date">{{ formatDate(todo.date) }}</td>
+                        <td class="col-actions">
+                            <button class="icon-btn edit-btn" (click)="openSidebar(todo)" title="Edit description">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                            </button>
+                            <button class="icon-btn delete-btn" (click)="deleteTodo(todo.id)" title="Delete todo">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                            </button>
+                        </td>
+                    </tr>
+                } @empty {
+                    <tr>
+                        <td colspan="4" style="text-align:center; padding: 20px;">No items found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </main>
+</div>
+
+<div id="sidebar" class="sidebar" [class.open]="isSidebarOpen()">
+    <div class="sidebar-header">
+        <button (click)="saveDescription()" class="btn btn-purple">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            SAVE
+        </button>
+        <button (click)="closeSidebar()" class="btn btn-pink">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            CLOSE
+        </button>
+    </div>
+    <div class="sidebar-content">
+        <label for="todo-description">Description</label>
+        <textarea id="todo-description" [(ngModel)]="editingDescription"></textarea>
+    </div>
+</div>
+
+<div class="overlay" [class.open]="isSidebarOpen() || isFilterOpen()" (click)="closeSidebar(); isFilterOpen.set(false)"></div>
